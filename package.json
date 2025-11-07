@@ -1,0 +1,36 @@
+{
+  "name": "sap-jco-bridge-server",
+  "version": "2.0.0",
+  "description": "SAP JCo Bridge Server - REST API for SAP RFC calls using Java 21 LTS",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "nodemon src/app.js",
+    "build:java": "cd java-bridge && mvn clean package",
+    "test": "node test/rfc-test.js",
+    "pm2:start": "pm2 start ecosystem.config.json --env production",
+    "pm2:dev": "pm2 start ecosystem.config.json --env development",
+    "pm2:stop": "pm2 stop sap-jco-bridge",
+    "pm2:restart": "pm2 restart sap-jco-bridge",
+    "pm2:delete": "pm2 delete sap-jco-bridge",
+    "pm2:logs": "pm2 logs sap-jco-bridge",
+    "pm2:monit": "pm2 monit"
+  },
+  "keywords": ["sap", "jco", "java-connector", "rfc", "bridge", "rest-api", "java21"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "dotenv": "^16.3.1",
+    "morgan": "^1.10.0",
+    "cors": "^2.8.5",
+    "helmet": "^7.1.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "java": ">=21.0.0"
+  }
+}

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>한글 인코딩 검증</title>
+    <style>
+        body { font-family: 'Malgun Gothic', sans-serif; padding: 20px; }
+        .test { margin: 20px 0; padding: 15px; border: 1px solid #ccc; }
+        .success { background: #d4edda; }
+        .fail { background: #f8d7da; }
+        button { padding: 10px 20px; font-size: 16px; }
+        pre { background: #f5f5f5; padding: 10px; white-space: pre-wrap; word-break: break-all; }
+    </style>
+</head>
+<body>
+    <h1>🔬 SAP JCo 한글 인코딩 검증</h1>
+    
+    <div>
+        <button id="btnTest">한글 Echo 테스트 실행</button>
+        <button id="btnClear">초기화</button>
+    </div>
+    
+    <div id="result"></div>
+
+    <script>
+        // DOM이 로드된 후 안전하게 이벤트 바인딩
+        document.addEventListener("DOMContentLoaded", () => {
+            document.getElementById("btnTest").addEventListener("click", testKorean);
+            document.getElementById("btnClear").addEventListener("click", clearResult);
+        });
+
+        async function testKorean() {
+            const testText = '안녕하세요 SAP 한글 테스트입니다';
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '<p>테스트 중...</p>';
+            
+            try {
+                const response = await fetch('/api/rfc/call', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json; charset=UTF-8'
+                    },
+                    body: JSON.stringify({
+                        functionName: 'STFC_CONNECTION',
+                        parameters: {
+                            REQUTEXT: testText
+                        }
+                    })
+                });
+                
+                const data = await response.json();
+                const echoText = data.result?.data?.exportParameters?.ECHOTEXT || '';
+                const isMatch = echoText === testText;
+                
+                resultDiv.className = 'test ' + (isMatch ? 'success' : 'fail');
+                resultDiv.innerHTML = `
+                    <h2>${isMatch ? '✅ 성공!' : '❌ 실패'}</h2>
+                    <h3>보낸 텍스트:</h3>
+                    <pre>${testText}</pre>
+                    <h3>받은 텍스트 (ECHOTEXT):</h3>
+                    <pre>${echoText}</pre>
+                    <h3>바이트 비교:</h3>
+                    <pre>보낸 길이: ${testText.length} chars
+받은 길이: ${echoText.length} chars
+일치 여부: ${isMatch ? 'YES ✅' : 'NO ❌'}</pre>
+                    <h3>UTF-8 바이트:</h3>
+                    <pre>보낸: ${stringToHex(testText)}
+받은: ${stringToHex(echoText)}</pre>
+                    <details>
+                        <summary>전체 응답</summary>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    </details>
+                `;
+            } catch (error) {
+                resultDiv.className = 'test fail';
+                resultDiv.innerHTML = `<h2>오류 발생</h2><pre>${error.message}\n${error.stack}</pre>`;
+            }
+        }
+        
+        function stringToHex(str) {
+            const encoder = new TextEncoder();
+            const bytes = encoder.encode(str);
+            return Array.from(bytes)
+                .map(b => b.toString(16).toUpperCase().padStart(2, '0'))
+                .join(' ');
+        }
+        
+        function clearResult() {
+            const div = document.getElementById('result');
+            div.innerHTML = '';
+            div.className = '';
+        }
+    </script>
+</body>
+</html>
