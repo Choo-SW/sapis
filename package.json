@@ -16,15 +16,25 @@
     "pm2:logs": "pm2 logs sap-jco-bridge",
     "pm2:monit": "pm2 monit"
   },
-  "keywords": ["sap", "jco", "java-connector", "rfc", "bridge", "rest-api", "java21"],
+  "keywords": [
+    "sap",
+    "jco",
+    "java-connector",
+    "rfc",
+    "bridge",
+    "rest-api",
+    "java21"
+  ],
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "express": "^4.18.2",
-    "dotenv": "^16.3.1",
-    "morgan": "^1.10.0",
     "cors": "^2.8.5",
-    "helmet": "^7.1.0"
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "helmet": "^7.1.0",
+    "morgan": "^1.10.0",
+    "swagger-jsdoc": "^6.2.8",
+    "swagger-ui-express": "^5.0.1"
   },
   "devDependencies": {
     "nodemon": "^3.0.2"

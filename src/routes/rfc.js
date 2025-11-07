@@ -4,7 +4,96 @@ const { logger } = require('../utils/logger');
 
 const router = express.Router();
 
-// RFC 함수 호출 엔드포인트
+/**
+ * @swagger
+ * /api/rfc/call:
+ *   post:
+ *     tags: [RFC]
+ *     summary: SAP RFC 함수 호출
+ *     description: |
+ *       SAP 시스템의 RFC (Remote Function Call) 함수를 호출합니다.
+ *       
+ *       **응답 구조**:
+ *       - `result`: "S" (성공) 또는 "E" (에러)
+ *       - `functionName`: 호출한 RFC 함수 이름
+ *       - `data`: Export 파라미터와 테이블 데이터 (평면 구조)
+ *       
+ *       **테이블 데이터**:
+ *       - `columns`: 컬럼 메타데이터 배열 (name, type, length, description)
+ *       - `rows`: 데이터 행 배열
+ *     security:
+ *       - BasicAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/RFCCallRequest'
+ *           examples:
+ *             simpleCall:
+ *               summary: 간단한 Echo 테스트
+ *               value:
+ *                 functionName: STFC_CONNECTION
+ *                 parameters:
+ *                   REQUTEXT: 안녕하세요
+ *             tableCall:
+ *               summary: 테이블 반환 함수
+ *               value:
+ *                 functionName: RFC_FUNCTION_SEARCH
+ *                 parameters:
+ *                   FUNCNAME: STFC*
+ *             noParams:
+ *               summary: 파라미터 없는 호출
+ *               value:
+ *                 functionName: RFC_SYSTEM_INFO
+ *     responses:
+ *       200:
+ *         description: 성공적인 RFC 호출
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/SuccessResponse'
+ *             examples:
+ *               simpleResponse:
+ *                 summary: 간단한 응답
+ *                 value:
+ *                   result: S
+ *                   functionName: STFC_CONNECTION
+ *                   data:
+ *                     ECHOTEXT: 안녕하세요
+ *                     RESPTEXT: "SAP R/3 Rel. 753   Sysid: TSQ"
+ *                   timestamp: "2025-11-07T06:47:50.435Z"
+ *                   connector: jco
+ *               tableResponse:
+ *                 summary: 테이블 포함 응답
+ *                 value:
+ *                   result: S
+ *                   functionName: RFC_FUNCTION_SEARCH
+ *                   data:
+ *                     FUNCTIONS:
+ *                       columns:
+ *                         - name: FUNCNAME
+ *                           type: CHAR
+ *                           length: "30"
+ *                           description: Function name
+ *                         - name: GROUPNAME
+ *                           type: CHAR
+ *                           length: "26"
+ *                           description: Group name
+ *                       rows:
+ *                         - FUNCNAME: STFC_CONNECTION
+ *                           GROUPNAME: STFC
+ *                         - FUNCNAME: STFC_STRUCTURE
+ *                           GROUPNAME: STFC
+ *                   timestamp: "2025-11-07T06:47:50.435Z"
+ *                   connector: jco
+ *       400:
+ *         $ref: '#/components/responses/ValidationError'
+ *       401:
+ *         $ref: '#/components/responses/UnauthorizedError'
+ *       500:
+ *         $ref: '#/components/responses/ServerError'
+ */
 router.post('/call', async (req, res) => {
   const startTime = Date.now();
   const { functionName, parameters = {} } = req.body;
@@ -51,6 +140,36 @@ router.post('/call', async (req, res) => {
   }
 });
 
+/**
+ * @swagger
+ * /api/rfc/status:
+ *   get:
+ *     tags: [RFC]
+ *     summary: SAP 커넥터 상태 조회
+ *     description: SAP JCo 커넥터의 현재 상태를 조회합니다.
+ *     security:
+ *       - BasicAuth: []
+ *     responses:
+ *       200:
+ *         description: 커넥터 상태 정보
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/StatusResponse'
+ *             example:
+ *               result: S
+ *               functionName: STATUS
+ *               data:
+ *                 connectorStatus:
+ *                   connector: jco
+ *                   status: ready
+ *                   manager: SapManager
+ *                 timestamp: "2025-11-07T06:47:50.435Z"
+ *       401:
+ *         $ref: '#/components/responses/UnauthorizedError'
+ *       500:
+ *         $ref: '#/components/responses/ServerError'
+ */
 // SAP 커넥터 상태 조회
 router.get('/status', (req, res) => {
   try {
@@ -207,6 +326,39 @@ router.post('/table', async (req, res) => {
   }
 });
 
+/**
+ * @swagger
+ * /api/rfc/system-info:
+ *   get:
+ *     tags: [RFC]
+ *     summary: SAP 시스템 정보 조회
+ *     description: RFC_SYSTEM_INFO 함수를 호출하여 SAP 시스템 정보를 조회합니다.
+ *     security:
+ *       - BasicAuth: []
+ *     responses:
+ *       200:
+ *         description: SAP 시스템 정보
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/SuccessResponse'
+ *             example:
+ *               result: S
+ *               functionName: RFC_SYSTEM_INFO
+ *               data:
+ *                 FAST_SER_VERS: "1"
+ *                 MAXIMAL_RESOURCES: "16"
+ *                 S4_HANA: "X"
+ *                 CURRENT_RESOURCES: "14"
+ *                 RECOMMENDED_DELAY: "0"
+ *               duration: "5842ms"
+ *               timestamp: "2025-11-07T06:48:02.556Z"
+ *               connector: jco
+ *       401:
+ *         $ref: '#/components/responses/UnauthorizedError'
+ *       500:
+ *         $ref: '#/components/responses/ServerError'
+ */
 // 시스템 정보 조회 엔드포인트
 router.get('/system-info', async (req, res) => {
   const startTime = Date.now();

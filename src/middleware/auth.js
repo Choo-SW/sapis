@@ -34,8 +34,9 @@ function basicAuth(req, res, next) {
     return next();
   }
 
-  // Health check 엔드포인트는 인증 제외
-  if (req.path === '/health') {
+  // Health check, API 문서, 루트 엔드포인트는 인증 제외
+  const publicPaths = ['/health', '/api-docs', '/api-docs.json', '/'];
+  if (publicPaths.includes(req.path) || req.path.startsWith('/api-docs/')) {
     return next();
   }
 
